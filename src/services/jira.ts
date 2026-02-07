@@ -2,6 +2,8 @@ import axios, { AxiosError } from "axios";
 import { JiraError, JiraIssue, JiraProject, JiraProjectListResponse, JiraSearchParams, JiraSearchResponse, JiraIssueTypeResponse } from "~/types/jira";
 import fs from "fs";
 
+const USE_MOCK_DATA = process.env.USE_MOCK_DATA === 'true';
+
 export class JiraService {
   private readonly baseUrl: string;
   private readonly auth: {
@@ -50,6 +52,24 @@ export class JiraService {
    * Get a Jira issue by key
    */
   async getIssue(issueKey: string): Promise<JiraIssue> {
+    if (USE_MOCK_DATA) {
+      return {
+        key: issueKey,
+        fields: {
+          summary: `Test issue ${issueKey}`,
+          description: {
+            content: [{ content: [{ text: "Test description", type: "text" }], type: "paragraph" }],
+            type: "doc",
+            version: 1
+          },
+          status: { name: "In Progress" },
+          issuetype: { name: "Bug" },
+          priority: { name: "High" },
+          assignee: { displayName: "Test User" },
+          project: { key: "TEST", name: "Test Project" }
+        }
+      } as any;
+    }
     const endpoint = `/rest/api/3/issue/${issueKey}`;
     const response = await this.request<JiraIssue>(endpoint);
     writeLogs(`jira-issue-${issueKey}.json`, response);
@@ -60,6 +80,47 @@ export class JiraService {
    * Search for Jira issues using JQL
    */
   async searchIssues(params: JiraSearchParams): Promise<JiraSearchResponse> {
+    if (USE_MOCK_DATA) {
+      return {
+        startAt: 0,
+        maxResults: params.maxResults || 50,
+        total: 2,
+        issues: [
+          {
+            key: "TEST-1",
+            fields: {
+              summary: "Test issue 1",
+              description: {
+                content: [{ content: [{ text: "Test description 1", type: "text" }], type: "paragraph" }],
+                type: "doc",
+                version: 1
+              },
+              status: { name: "To Do" },
+              issuetype: { name: "Bug" },
+              priority: { name: "Medium" },
+              assignee: { displayName: "Test User" },
+              project: { key: "TEST", name: "Test Project" }
+            }
+          },
+          {
+            key: "TEST-2",
+            fields: {
+              summary: "Test issue 2",
+              description: {
+                content: [{ content: [{ text: "Test description 2", type: "text" }], type: "paragraph" }],
+                type: "doc",
+                version: 1
+              },
+              status: { name: "In Progress" },
+              issuetype: { name: "Story" },
+              priority: { name: "Low" },
+              assignee: { displayName: "Test User" },
+              project: { key: "TEST", name: "Test Project" }
+            }
+          }
+        ]
+      } as any;
+    }
     const endpoint = `/rest/api/3/search`;
     const response = await this.request<JiraSearchResponse>(endpoint, 'POST', params);
     writeLogs(`jira-search-${new Date().toISOString()}.json`, response);
@@ -100,6 +161,12 @@ export class JiraService {
    * Get list of projects
    */
   async getProjects(): Promise<JiraProject[]> {
+    if (USE_MOCK_DATA) {
+      return [
+        { key: "TEST", name: "Test Project", self: "https://test.atlassian.net/rest/api/3/project/TEST" },
+        { key: "PROD", name: "Production Project", self: "https://test.atlassian.net/rest/api/3/project/PROD" }
+      ] as any;
+    }
     const endpoint = `/rest/api/3/project`;
     const response = await this.request<JiraProject[]>(endpoint);
     return response;
@@ -109,6 +176,14 @@ export class JiraService {
    * Get list of issue types
    */
   async getIssueTypes(): Promise<JiraIssueTypeResponse> {
+    if (USE_MOCK_DATA) {
+      return [
+        { id: "1", name: "Bug", description: "A bug" },
+        { id: "2", name: "Story", description: "A story" },
+        { id: "3", name: "Epic", description: "An epic" },
+        { id: "4", name: "Task", description: "A task" }
+      ] as any;
+    }
     const endpoint = `/rest/api/3/issuetype`;
     const response = await this.request<JiraIssueTypeResponse>(endpoint);
     return response;
@@ -121,4 +196,4 @@ function writeLogs(name: string, value: any) {
     fs.mkdirSync(logsDir);
   }
   fs.writeFileSync(`${logsDir}/${name}`, JSON.stringify(value, null, 2));
-} 
+}

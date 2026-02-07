@@ -1,10 +1,10 @@
 {
-  "name": "jira-mcp",
+  "name": "@iflow-mcp/rahulthedevil-jira-mcp",
   "version": "0.1.0",
   "description": "Model Context Protocol server for Jira integration",
   "main": "dist/index.js",
   "bin": {
-    "jira-mcp": "./dist/cli.js"
+    "iflow-mcp_rahulthedevil-jira-mcp": "./dist/cli.js"
   },
   "files": [
     "dist",
@@ -50,10 +50,9 @@
     "@typescript-eslint/parser": "^8.24.0",
     "eslint": "^9.20.1",
     "eslint-config-prettier": "^10.0.1",
-    "jest": "^29.7.0",
     "prettier": "^3.5.0",
     "ts-jest": "^29.2.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3"
   }
-} 
+}
